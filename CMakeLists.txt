@@ -20,5 +20,6 @@ target_include_directories(${PROJECT_NAME} PRIVATE include)
 # Подключаем внешние библиотеки
 target_link_libraries(Radio21 PRIVATE PkgConfig::GTK4)
 
-# Копируем builder.ui в папку build при каждой сборке
+# Копируем интерфейс и стили в папку сборки
 configure_file(window.ui window.ui COPYONLY)
+configure_file(digital.css digital.css COPYONLY)

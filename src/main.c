@@ -1,4 +1,3 @@
-//#include <stdio.h>
 #include <gtk/gtk.h>
 #include "radio21.h"
 
@@ -21,22 +20,11 @@ static void on_button_clicked(GtkButton *btn, gpointer user_data)
 }
 
 
-static void apply_css(void)
+static void apply_css(const char *path)
 {
     GtkCssProvider *provider = gtk_css_provider_new();
-    const char *css =
-        ".digital-display {"
-        "  font-family: 'Monospace';"
-        "  font-size: 48px;"
-        "  font-weight: bold;"
-        "  color: #00ff66;"
-        "  background-color: #111814;"
-        "  border: 2px solid #2e4036;"
-        "  border-radius: 8px;"
-        "  padding: 12px 24px;"
-        "}";
 
-    gtk_css_provider_load_from_string(provider, css);
+    gtk_css_provider_load_from_path(provider, path);
     gtk_style_context_add_provider_for_display(
         gdk_display_get_default(),
         GTK_STYLE_PROVIDER(provider),
@@ -48,7 +36,7 @@ static void apply_css(void)
 
 static void on_activate(GtkApplication *app, gpointer user_data)
 {
-    apply_css();
+    apply_css("digital.css");
 
     AppData *data = g_new0(AppData, 1);
     data->freq = 0;
