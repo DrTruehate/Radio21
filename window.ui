@@ -13,7 +13,7 @@
         <property name="valign">center</property>
         <child>
           <object class="GtkLabel" id="display_label">
-            <property name="label">0000</property>
+            <property name="label">000.0</property>
             <style>
               <class name="digital-display"/>
             </style>

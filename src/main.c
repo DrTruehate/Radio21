@@ -1,21 +1,22 @@
-#include <stdio.h>
+//#include <stdio.h>
 #include <gtk/gtk.h>
 #include "radio21.h"
 
 
 typedef struct {
     GtkWidget *display_label;
-    int counter;
+    float freq;
 } AppData;
 
 
 static void on_button_clicked(GtkButton *btn, gpointer user_data)
 {
-    AppData *data = (AppData *)user_data;
-    data->counter++;
+    AppData *data = user_data;
+    data->freq += 0.1;
 
-    char buffer[16];
-    snprintf(buffer, sizeof(buffer), "%04d", data->counter);
+    char buffer[8];
+    // Десятичный разделитель гарантированно в виде точки
+    g_ascii_formatd(buffer, sizeof(buffer), "%05.1f", data->freq);
     gtk_label_set_text(GTK_LABEL(data->display_label), buffer);
 }
 
@@ -50,10 +51,10 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     apply_css();
 
     AppData *data = g_new0(AppData, 1);
-    data->counter = 0;
+    data->freq = 0;
 
     // 1. Загружаем интерфейс из .ui файла
-    GtkBuilder *builder = gtk_builder_new_from_file("builder.ui");
+    GtkBuilder *builder = gtk_builder_new_from_file("window.ui");
 
     // 2. Получаем виджеты по их id
     GtkWidget *window = GTK_WIDGET(gtk_builder_get_object(builder, "main_window"));
