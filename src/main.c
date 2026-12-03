@@ -1,54 +1,33 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <fcntl.h>
-#include <unistd.h>
+#include <glib.h>
+#include <gtk/gtk.h>
 #include "radio21.h"
 
-#define SETTLE_US 200000  // Задержка для стабилизации частоты синтезатора
-
-
-
-static void print_params(struct v4l2_tuner *const params)
+static void on_activate(GtkApplication *app, gpointer user_data)
 {
-    printf("params = {\n"
-        "\t.index = %u,\n"
-        "\t.name = %s,\n"
-        "\t.type = %u,\n"
-        "\t.capability = %u,\n"
-        "\t.rangelow = %u,\n"
-        "\t.rangehigh = %u,\n"
-        "\t.rxsubchans = %u,\n"
-        "\t.audmode = %u,\n"
-        "\t.signal = %u,\n"
-        "\t.afc = %u\n}\n",
-        params->index, params->name, params->type, params->capability,
-        params->rangelow, params->rangehigh, params->rxsubchans,
-        params->audmode,params->signal,params->afc
-    );
+    // Создаем объект GtkBuilder и загружаем определение интерфейса из файла builder.ui
+    GtkBuilder *builder = gtk_builder_new_from_file("builder.ui");
+     
+    // получаем объект GtkWindow по идентификатору "window"
+    GObject* window = gtk_builder_get_object(builder, "window");
+    // устанавливаем окно приложения
+    gtk_window_set_application(GTK_WINDOW (window), app);
+    // GtkBuilder больше не нужен, удаляем его
+    g_object_unref(builder);
+    // отображаем окно
+    gtk_window_present (GTK_WINDOW (window));
 }
 
 
-int main(void)
+int main(int argc, char **argv)
 {
-    const char *dev = "/dev/radio0";
-    int fd = open(dev, O_RDWR);
-    if(fd < 0) {
-        perror("open()");
-        return EXIT_FAILURE;
-    }
-    sleep(1);
-    set_mute(fd, 0);
-    usleep(SETTLE_US);
-    set_frequency(fd, 100.4);
-    // Запрос параметров тюнера
-    struct v4l2_tuner tuner;
-    for(int i=0; i<100; ++i) {
-        usleep(SETTLE_US);
-        get_params(fd, &tuner);
-        print_params(&tuner);
-    }
-    
-    set_mute(fd, 1);
-    close(fd);
-    return EXIT_SUCCESS;
+    // Создание объекта графического приложения
+    GtkApplication *app = gtk_application_new(  "com.example.GtkApp", 
+                                                G_APPLICATION_DEFAULT_FLAGS );
+    g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
+    // Запуск приложения
+    int status = g_application_run(G_APPLICATION(app), argc, argv);
+    // Высвобождение памяти после завершения приложения
+    g_object_unref(app);
+
+    return status;
 }
