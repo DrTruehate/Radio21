@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <requires lib="gtk" version="4.0"/>
+
+    <!-- Параметры диапазона: от 87.0 до 108.0 с шагом 0.1 -->
+  <object class="GtkAdjustment" id="value_adjustment">
+    <property name="lower">87.0</property>
+    <property name="upper">108.0</property>
+    <property name="value">87.0</property>
+    <property name="step-increment">0.1</property>
+    <property name="page-increment">1.0</property>
+  </object>
+
   <object class="GtkApplicationWindow" id="main_window">
     <property name="title">USB FM Radio21</property>
     <property name="default-width">600</property>
@@ -11,19 +21,53 @@
         <property name="spacing">20</property>
         <property name="halign">center</property>
         <property name="valign">center</property>
+
+        <!-- Цифровой индикатор -->
         <child>
           <object class="GtkLabel" id="display_label">
-            <property name="label">000.0</property>
+            <property name="label">087.0</property>
+            <property name="halign">center</property>
             <style>
               <class name="digital-display"/>
             </style>
           </object>
         </child>
+
+        <!-- Слайдер со шкалой -->
         <child>
-          <object class="GtkButton" id="inc_button">
-            <property name="label">+1 к значению</property>
+          <object class="GtkScale" id="value_scale">
+            <property name="orientation">horizontal</property>
+            <property name="adjustment">value_adjustment</property>
+            <property name="width-request">300</property>
+            <!-- Скрываем встроенные цифры, т.к. есть индикатор -->
+            <property name="draw-value">false</property>
+            <marks>
+              <mark value="87" position="bottom">87</mark>
+              <mark value="88" position="bottom"/>
+              <mark value="89" position="bottom"/>
+              <mark value="90" position="bottom"/>
+              <mark value="91" position="bottom"/>
+              <mark value="92" position="bottom"/>
+              <mark value="93" position="bottom"/>
+              <mark value="94" position="bottom">94</mark>
+              <mark value="95" position="bottom"/>
+              <mark value="96" position="bottom"/>
+              <mark value="97" position="bottom"/>
+              <mark value="98" position="bottom"/>
+              <mark value="99" position="bottom"/>
+              <mark value="100" position="bottom"/>
+              <mark value="101" position="bottom">101</mark>
+              <mark value="102" position="bottom"/>
+              <mark value="103" position="bottom"/>
+              <mark value="104" position="bottom"/>
+              <mark value="105" position="bottom"/>
+              <mark value="106" position="bottom"/>
+              <mark value="107" position="bottom"/>
+              <mark value="108" position="bottom">108</mark>
+            </marks>
           </object>
         </child>
+
       </object>
     </child>
   </object>

@@ -8,13 +8,15 @@ typedef struct {
 } AppData;
 
 
-static void on_button_clicked(GtkButton *btn, gpointer user_data)
+// Обработчик перемещения ползунка слайдера
+static void on_scale_value_changed(GtkRange *range, gpointer user_data)
 {
     AppData *data = user_data;
-    data->freq += 0.1;
+    
+    // Получаем текущее значение слайдера
+    data->freq = gtk_range_get_value(range);
 
     char buffer[8];
-    // Десятичный разделитель гарантированно в виде точки
     g_ascii_formatd(buffer, sizeof(buffer), "%05.1f", data->freq);
     gtk_label_set_text(GTK_LABEL(data->display_label), buffer);
 }
@@ -39,24 +41,24 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     apply_css("digital.css");
 
     AppData *data = g_new0(AppData, 1);
-    data->freq = 0;
+    data->freq = 90.0;
 
-    // 1. Загружаем интерфейс из .ui файла
     GtkBuilder *builder = gtk_builder_new_from_file("window.ui");
 
-    // 2. Получаем виджеты по их id
     GtkWidget *window = GTK_WIDGET(gtk_builder_get_object(builder, "main_window"));
     data->display_label = GTK_WIDGET(gtk_builder_get_object(builder, "display_label"));
-    GtkWidget *button = GTK_WIDGET(gtk_builder_get_object(builder, "inc_button"));
+    GtkWidget *scale = GTK_WIDGET(gtk_builder_get_object(builder, "value_scale"));
 
-    // 3. Привязываем окно к приложению и подключаем сигналы
     gtk_window_set_application(GTK_WINDOW(window), app);
-    g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), data);
+    
+    // Подключаем сигнал изменения значения слайдера
+    g_signal_connect(scale, "value-changed", G_CALLBACK(on_scale_value_changed), data);
     g_signal_connect_swapped(window, "destroy", G_CALLBACK(g_free), data);
 
-    gtk_window_present(GTK_WINDOW(window));
+    // Установка начального положения ползунка из переменной
+    gtk_range_set_value(GTK_RANGE(scale), data->freq);
 
-    // Освобождаем объект builder (виджеты при этом остаются жить)
+    gtk_window_present(GTK_WINDOW(window));
     g_object_unref(builder);
 }
 
