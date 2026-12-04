@@ -1,6 +1,11 @@
+#include <fcntl.h>
 #include <gtk/gtk.h>
 #include "radio21.h"
 
+#define SETTLE_US 200000  // Задержка для стабилизации частоты синтезатора
+
+
+int fd;
 
 typedef struct {
     GtkWidget *display_label;
@@ -15,6 +20,7 @@ static void on_scale_value_changed(GtkRange *range, gpointer user_data)
     
     // Получаем текущее значение слайдера
     data->freq = gtk_range_get_value(range);
+    set_frequency(fd, data->freq);
 
     char buffer[8];
     g_ascii_formatd(buffer, sizeof(buffer), "%05.1f", data->freq);
@@ -38,11 +44,10 @@ static void apply_css(const char *path)
 
 static void on_activate(GtkApplication *app, gpointer user_data)
 {
-    apply_css("digital.css");
-
     AppData *data = g_new0(AppData, 1);
-    data->freq = 90.0;
+    get_frequency(fd, &data->freq);
 
+    apply_css("digital.css");
     GtkBuilder *builder = gtk_builder_new_from_file("window.ui");
 
     GtkWidget *window = GTK_WIDGET(gtk_builder_get_object(builder, "main_window"));
@@ -65,6 +70,14 @@ static void on_activate(GtkApplication *app, gpointer user_data)
 
 int main(int argc, char **argv)
 {
+    const char *dev = "/dev/radio0";
+    fd = open(dev, O_RDWR);
+    if(fd < 0) {
+        perror("open()");
+        return EXIT_FAILURE;
+    }
+    set_mute(fd, 0);
+
     // Создание объекта графического приложения
     GtkApplication *app = gtk_application_new(  "com.example.GtkApp", 
                                                 G_APPLICATION_DEFAULT_FLAGS );
@@ -74,5 +87,7 @@ int main(int argc, char **argv)
     // Высвобождение памяти после завершения приложения
     g_object_unref(app);
 
+    set_mute(fd, 1);
+    close(fd);
     return status;
 }
