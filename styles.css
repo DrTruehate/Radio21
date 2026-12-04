@@ -14,3 +14,12 @@
   color: #ff3333;
   border-color: #661a1a;
 }
+
+.step-button {
+  font-family: 'Monospace';
+  font-size: 28px;
+  font-weight: bold;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 8px;
+}

@@ -18,8 +18,8 @@ add_executable(${PROJECT_NAME} ${SOURCES})
 # Указываем путь к заголовочным файлам (.h)
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 # Подключаем внешние библиотеки
-target_link_libraries(Radio21 PRIVATE PkgConfig::GTK4)
+target_link_libraries(Radio21 PRIVATE PkgConfig::GTK4 m)
 
 # Копируем интерфейс и стили в папку сборки
 configure_file(window.ui window.ui COPYONLY)
-configure_file(digital.css digital.css COPYONLY)
+configure_file(styles.css styles.css COPYONLY)
