@@ -78,7 +78,6 @@ static void on_destroy(gpointer user_data)
 static void on_activate(GtkApplication *app, gpointer user_data)
 {
     AppData *data = g_new0(AppData, 1);
-    GError *error = NULL;
     data->fd = open(DEV_PATH, O_RDWR);
     if(data->fd < 0) {
         g_printerr( "open(%s): %s\n", DEV_PATH, g_strerror(errno) );
@@ -89,12 +88,15 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     get_frequency(data->fd, &data->freq);
 
     apply_css("styles.css");
-    GtkBuilder *builder = gtk_builder_new_from_file("window.ui");
-    if(builder == NULL) {
+    GtkBuilder *builder = gtk_builder_new();
+    GError *error = NULL;
+    if( !gtk_builder_add_from_file(builder, "window.ui", &error) ) {
         g_printerr("Ошибка загрузки UI: %s\n", error->message);
         g_clear_error(&error);
+        g_object_unref(builder);
         return;
     }
+
 
     GtkWidget *window = GTK_WIDGET(gtk_builder_get_object(builder, "main_window"));
     data->display_label = GTK_WIDGET(gtk_builder_get_object(builder, "display_label"));
