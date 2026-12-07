@@ -1,16 +1,17 @@
 #include <fcntl.h>
+#include <glib.h>
 #include <gtk/gtk.h>
 #include "radio21.h"
 
-#define SETTLE_US 200000  // Задержка для стабилизации частоты синтезатора
+#define DEV_PATH    "/dev/radio0"
+#define SETTLE_US   200000  // Задержка для стабилизации частоты синтезатора
 
-
-int fd;// Дескриптор устройства
 
 typedef struct {
     GtkWidget *display_label;
     GtkWidget *scale;
-    float freq;
+    int fd;// Дескриптор устройства
+    float freq;// Текущая частота радиоприёма
 } AppData;
 
 
@@ -21,7 +22,7 @@ static void on_scale_value_changed(GtkRange *range, gpointer user_data)
     
     // Получаем текущее значение слайдера
     data->freq = gtk_range_get_value(range);
-    set_frequency(fd, data->freq);
+    set_frequency(data->fd, data->freq);
 
     char buffer[8];
     g_ascii_formatd(buffer, sizeof(buffer), "%05.1f", data->freq);
@@ -64,13 +65,36 @@ static void apply_css(const char *path)
 }
 
 
+static void on_destroy(gpointer user_data)
+{
+    AppData *data = user_data;
+
+    set_mute(data->fd, 1);// Режим "Без звука"
+    close(data->fd);
+    g_free(data);
+}
+
+
 static void on_activate(GtkApplication *app, gpointer user_data)
 {
     AppData *data = g_new0(AppData, 1);
-    get_frequency(fd, &data->freq);
+    GError *error = NULL;
+    data->fd = open(DEV_PATH, O_RDWR);
+    if(data->fd < 0) {
+        g_printerr( "open(%s): %s\n", DEV_PATH, g_strerror(errno) );
+        return;
+    }
+
+    set_mute(data->fd, 0);// Выключение режима "Без звука"
+    get_frequency(data->fd, &data->freq);
 
     apply_css("styles.css");
     GtkBuilder *builder = gtk_builder_new_from_file("window.ui");
+    if(builder == NULL) {
+        g_printerr("Ошибка загрузки UI: %s\n", error->message);
+        g_clear_error(&error);
+        return;
+    }
 
     GtkWidget *window = GTK_WIDGET(gtk_builder_get_object(builder, "main_window"));
     data->display_label = GTK_WIDGET(gtk_builder_get_object(builder, "display_label"));
@@ -84,7 +108,7 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     g_signal_connect(data->scale, "value-changed", G_CALLBACK(on_scale_value_changed), data);
     g_signal_connect(dec_btn, "clicked", G_CALLBACK(on_dec_clicked), data);
     g_signal_connect(inc_btn, "clicked", G_CALLBACK(on_inc_clicked), data);
-    g_signal_connect_swapped(window, "destroy", G_CALLBACK(g_free), data);
+    g_signal_connect_swapped(window, "destroy", G_CALLBACK(on_destroy), data);
 
     // Установка начального положения ползунка из переменной
     gtk_range_set_value(GTK_RANGE(data->scale), data->freq);
@@ -97,14 +121,6 @@ static void on_activate(GtkApplication *app, gpointer user_data)
 
 int main(int argc, char **argv)
 {
-    const char *dev = "/dev/radio0";
-    fd = open(dev, O_RDWR);
-    if(fd < 0) {
-        perror("open()");
-        return EXIT_FAILURE;
-    }
-    set_mute(fd, 0);
-
     // Создание объекта графического приложения
     GtkApplication *app = gtk_application_new(  "com.example.GtkApp", 
                                                 G_APPLICATION_DEFAULT_FLAGS );
@@ -114,7 +130,5 @@ int main(int argc, char **argv)
     // Высвобождение памяти после завершения приложения
     g_object_unref(app);
 
-    set_mute(fd, 1);
-    close(fd);
     return status;
 }
