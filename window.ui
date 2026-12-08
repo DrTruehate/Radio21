@@ -13,63 +13,69 @@
 
   <object class="GtkApplicationWindow" id="main_window">
     <property name="title">USB FM Radio21</property>
-    <property name="default-width">600</property>
-    <property name="default-height">400</property>
+    <property name="default-width">300</property>
+    <property name="default-height">200</property>
     <child>
-      <object class="GtkBox">
-        <property name="orientation">vertical</property>
-        <property name="spacing">20</property>
-        <property name="halign">center</property>
-        <property name="valign">center</property>
 
-
-
-        <!-- Горизонтальный блок: [ - ]  [ 000.0 ]  [ + ] -->
-        <child>
-          <object class="GtkBox">
-            <property name="orientation">horizontal</property>
-            <property name="spacing">15</property>
+      <!-- n-columns=3 n-rows=3 -->
+      <object class="GtkGrid" id="grid">
+        <child><!-- Индикатор приёма -->
+          <object class="GtkLabel" id="signal_label">
+            <property name="label">signal</property>
             <property name="halign">center</property>
-            <property name="valign">center</property>
-
-            <!-- Кнопка уменьшения -->
-            <child>
-              <object class="GtkButton" id="dec_button">
-                <property name="label">-</property>
-                <property name="valign">center</property>
-                <style>
-                  <class name="step-button"/>
-                </style>
-              </object>
-            </child>
-
-            <!-- Цифровой индикатор -->
-            <child>
-              <object class="GtkLabel" id="display_label">
-                <property name="label">000.0</property>
-                <property name="halign">center</property>
-                <style>
-                  <class name="digital-display"/>
-                </style>
-              </object>
-            </child>
-
-            <!-- Кнопка увеличения -->
-            <child>
-              <object class="GtkButton" id="inc_button">
-                <property name="label">+</property>
-                <property name="valign">center</property>
-                <style>
-                  <class name="step-button"/>
-                </style>
-              </object>
-            </child>
-
+            <layout>
+              <property name="column">0</property>
+              <property name="row">0</property>
+            </layout>
           </object>
         </child>
-
-        <!-- Слайдер со шкалой -->
-        <child>
+        <child><!-- Кнопка режима "Без звука" -->
+          <object class="GtkButton" id="mute_button">
+            <property name="label">mute</property>
+            <property name="halign">center</property>
+            <layout>
+              <property name="column">0</property>
+              <property name="row">1</property>
+            </layout>
+          </object>
+        </child>
+        <child><!-- Цифровой индикатор -->
+          <object class="GtkLabel" id="display_label">
+            <property name="label">000.0</property>
+              <property name="halign">center</property>
+              <style>
+                <class name="digital-display"/>
+              </style>
+              <layout>
+                <property name="column">1</property>
+                <property name="row">0</property>
+                <property name="row-span">2</property>
+              </layout>
+          </object>
+        </child>
+        <child><!-- Кнопка увеличения -->
+          <object class="GtkButton" id="inc_button">
+            <property name="label">+</property>
+            <property name="valign">center</property>
+            <style><class name="step-button"/></style>
+            <layout>
+              <property name="column">2</property>
+              <property name="row">0</property>
+            </layout>
+          </object>
+        </child>
+        <child><!-- Кнопка уменьшения -->
+          <object class="GtkButton" id="dec_button">
+            <property name="label">-</property>
+            <property name="valign">center</property>
+            <style><class name="step-button"/></style>
+            <layout>
+              <property name="column">2</property>
+              <property name="row">1</property>
+            </layout>
+          </object>
+        </child>
+        <child><!-- Слайдер со шкалой -->
           <object class="GtkScale" id="value_scale">
             <property name="orientation">horizontal</property>
             <property name="adjustment">value_adjustment</property>
@@ -101,10 +107,14 @@
               <mark value="107" position="bottom"/>
               <mark value="108" position="bottom">108</mark>
             </marks>
-          </object>
+            <layout>
+              <property name="column">0</property>
+              <property name="row">2</property>
+            </layout>
+          </object><!-- value_scale -->
         </child>
+      </object><!-- grid 3x3-->
 
-      </object>
     </child>
-  </object>
+  </object><!-- main_window -->
 </interface>

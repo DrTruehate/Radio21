@@ -81,6 +81,7 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     data->fd = open(DEV_PATH, O_RDWR);
     if(data->fd < 0) {
         g_printerr( "open(%s): %s\n", DEV_PATH, g_strerror(errno) );
+        g_free(data);
         return;
     }
 
@@ -94,15 +95,15 @@ static void on_activate(GtkApplication *app, gpointer user_data)
         g_printerr("Ошибка загрузки UI: %s\n", error->message);
         g_clear_error(&error);
         g_object_unref(builder);
+        on_destroy(data);
         return;
     }
 
-
-    GtkWidget *window = GTK_WIDGET(gtk_builder_get_object(builder, "main_window"));
-    data->display_label = GTK_WIDGET(gtk_builder_get_object(builder, "display_label"));
-    data->scale = GTK_WIDGET(gtk_builder_get_object(builder, "value_scale"));
-    GtkWidget *dec_btn = GTK_WIDGET(gtk_builder_get_object(builder, "dec_button"));
-    GtkWidget *inc_btn = GTK_WIDGET(gtk_builder_get_object(builder, "inc_button"));
+    GtkWidget *window = GTK_WIDGET( gtk_builder_get_object(builder, "main_window") );
+    data->display_label = GTK_WIDGET( gtk_builder_get_object(builder, "display_label") );
+    data->scale = GTK_WIDGET( gtk_builder_get_object(builder, "value_scale") );
+    GtkWidget *dec_btn = GTK_WIDGET( gtk_builder_get_object(builder, "dec_button") );
+    GtkWidget *inc_btn = GTK_WIDGET( gtk_builder_get_object(builder, "inc_button") );
 
     gtk_window_set_application(GTK_WINDOW(window), app);
     
@@ -117,7 +118,7 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     on_scale_value_changed(GTK_RANGE(data->scale), data);
 
     gtk_window_present(GTK_WINDOW(window));
-    g_object_unref(builder);
+    g_object_unref(builder);// Объект больше не нужен
 }
 
 
