@@ -65,6 +65,15 @@ static void apply_css(const char *path)
 }
 
 
+static void on_checkbox_toggled(GtkCheckButton *btn, gpointer user_data)
+{
+    AppData *data = user_data;
+
+    if( gtk_check_button_get_active(btn) ) set_mute(data->fd, 1);
+    else set_mute(data->fd, 0);
+}
+
+
 static void on_destroy(gpointer user_data)
 {
     AppData *data = user_data;
@@ -102,6 +111,7 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     GtkWidget *window = GTK_WIDGET( gtk_builder_get_object(builder, "main_window") );
     data->display_label = GTK_WIDGET( gtk_builder_get_object(builder, "display_label") );
     data->scale = GTK_WIDGET( gtk_builder_get_object(builder, "value_scale") );
+    GtkWidget *mute_btn = GTK_WIDGET( gtk_builder_get_object(builder, "check_mute") );
     GtkWidget *dec_btn = GTK_WIDGET( gtk_builder_get_object(builder, "dec_button") );
     GtkWidget *inc_btn = GTK_WIDGET( gtk_builder_get_object(builder, "inc_button") );
 
@@ -109,6 +119,7 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     
     // Подключаем сигналы
     g_signal_connect(data->scale, "value-changed", G_CALLBACK(on_scale_value_changed), data);
+    g_signal_connect(mute_btn, "toggled", G_CALLBACK(on_checkbox_toggled), data);
     g_signal_connect(dec_btn, "clicked", G_CALLBACK(on_dec_clicked), data);
     g_signal_connect(inc_btn, "clicked", G_CALLBACK(on_inc_clicked), data);
     g_signal_connect_swapped(window, "destroy", G_CALLBACK(on_destroy), data);

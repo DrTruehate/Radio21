@@ -29,7 +29,7 @@
 
         <child><!-- Индикатор приёма -->
           <object class="GtkLabel" id="signal_label">
-            <property name="label">signal</property>
+            <property name="label">Signal</property>
             <property name="halign">center</property>
             <!-- property name="valign">center</property -->
             <layout>
@@ -39,8 +39,8 @@
           </object>
         </child>
         <child><!-- Кнопка режима "Без звука" -->
-          <object class="GtkButton" id="mute_button">
-            <property name="label">mute</property>
+          <object class="GtkCheckButton" id="check_mute">
+            <property name="label">Mute</property>
             <property name="halign">center</property>
             <style><class name="simple-button"/></style>
             <layout>
