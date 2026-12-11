@@ -9,12 +9,6 @@
   padding: 12px 24px;
 }
 
-/* Дополнительный класс для индикации аварии или выхода за пределы */
-.digital-display.alarm {
-  color: #ff3333;
-  border-color: #661a1a;
-}
-
 .simple-button {
   font-family: 'Monospace';
   font-size: 14px;
@@ -22,4 +16,10 @@
   min-width: 20px;
   min-height: 20px;
   border-radius: 8px;
+}
+
+.signal-label {
+  font-family: 'Monospace';
+  font-weight: bold;
+  font-size: 14px;
 }

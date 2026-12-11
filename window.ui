@@ -31,7 +31,7 @@
           <object class="GtkLabel" id="signal_label">
             <property name="label">Signal</property>
             <property name="halign">center</property>
-            <!-- property name="valign">center</property -->
+            <style><class name="signal-label"/></style>
             <layout>
               <property name="column">0</property>
               <property name="row">0</property>
