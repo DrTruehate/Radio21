@@ -77,7 +77,7 @@ static gboolean poll_signal_flag_cb(gpointer user_data)
 static void on_dec_clicked(GtkButton *btn, gpointer user_data)
 {
     AppData *data = user_data;
-    double current = gtk_range_get_value(GTK_RANGE(data->scale));
+    double current = gtk_range_get_value( GTK_RANGE(data->scale) );
     // Округляем до десятых, чтобы избежать накопления погрешности float
     double next = round((current - 0.1) * 10.0) / 10.0;
     gtk_range_set_value(GTK_RANGE(data->scale), next);
@@ -88,7 +88,7 @@ static void on_dec_clicked(GtkButton *btn, gpointer user_data)
 static void on_inc_clicked(GtkButton *btn, gpointer user_data)
 {
     AppData *data = user_data;
-    double current = gtk_range_get_value(GTK_RANGE(data->scale));
+    double current = gtk_range_get_value( GTK_RANGE(data->scale) );
     double next = round((current + 0.1) * 10.0) / 10.0;
     gtk_range_set_value(GTK_RANGE(data->scale), next);
 }
