@@ -59,11 +59,11 @@ static void on_checkbox_toggled(GtkCheckButton *btn, gpointer user_data)
 /* Обработка детектора радиосигнала */
 static gpointer signal_thread(gpointer user_data)
 {
-    AppData *data = user_data;
+    int *pFd = user_data;
     struct v4l2_tuner params;
 
     while( g_atomic_int_get(&is_signal_thread_running) ) {
-        get_params(data->fd, &params);
+        get_params(*pFd, &params);
         if(params.signal) {
             g_atomic_int_set(&signal_flag, TRUE);
             g_usleep(500 * 1000);
@@ -172,7 +172,7 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     gtk_range_set_value(GTK_RANGE(data->scale), data->freq);
     on_scale_value_changed(GTK_RANGE(data->scale), data);
 
-    GThread *thread = g_thread_new("signal_thread", signal_thread, data);
+    GThread *thread = g_thread_new("signal_thread", signal_thread, &data->fd);
     g_thread_unref(thread);
 
     // Период обновления метки сигнала: 200 миллисекунд
