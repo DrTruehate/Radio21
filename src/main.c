@@ -9,12 +9,10 @@
 typedef struct {
     GtkWidget *display_label;
     GtkWidget *scale;
+    GtkWidget *signal_label;
     int fd;// Дескриптор устройства
     float freq;// Текущая частота радиоприёма
 } AppData;
-
-static int signal_flag = FALSE;
-static int is_signal_thread_running = TRUE;
 
 
 /* Добавление описания стилей к проекту из файла */
@@ -56,39 +54,19 @@ static void on_checkbox_toggled(GtkCheckButton *btn, gpointer user_data)
 }
 
 
-/* Обработка детектора радиосигнала */
-static gpointer signal_thread(gpointer user_data)
-{
-    int *pFd = user_data;
-    struct v4l2_tuner params;
-
-    while( g_atomic_int_get(&is_signal_thread_running) ) {
-        get_params(*pFd, &params);
-        if(params.signal) {
-            g_atomic_int_set(&signal_flag, TRUE);
-            g_usleep(500 * 1000);
-        } else {
-            g_atomic_int_set(&signal_flag, FALSE);
-            g_usleep(200 * 1000);
-        }
-    }
-
-    return NULL;
-}
-
-
 // Таймер главного потока: читает признак наличия радиосигнала
 static gboolean poll_signal_flag_cb(gpointer user_data)
 {
-    GtkWidget *label = GTK_WIDGET(user_data);
-    int flag = g_atomic_int_get(&signal_flag);
+    AppData *data = user_data;
+    struct v4l2_tuner params;
 
-    if(flag == FALSE) {
-        gtk_label_set_markup(GTK_LABEL(label),
-            "<span foreground='#808080'>Signal</span>");
-    } else {
-        gtk_label_set_markup(GTK_LABEL(label),
+    get_params(data->fd, &params);
+    if(params.signal) {
+        gtk_label_set_markup(GTK_LABEL(data->signal_label),
             "<span foreground='#00ff00'>Signal</span>");
+    } else {
+        gtk_label_set_markup(GTK_LABEL(data->signal_label),
+            "<span foreground='#808080'>Signal</span>");
     }
 
     return G_SOURCE_CONTINUE; // Продолжать периодический вызов
@@ -121,7 +99,6 @@ static void on_destroy(gpointer user_data)
     AppData *data = user_data;
 
     set_mute(data->fd, 1);// Режим "Без звука"
-    g_atomic_int_set(&is_signal_thread_running, FALSE);
     close(data->fd);
     g_free(data);
 }
@@ -154,7 +131,7 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     GtkWidget *window = GTK_WIDGET( gtk_builder_get_object(builder, "main_window") );
     data->display_label = GTK_WIDGET( gtk_builder_get_object(builder, "display_label") );
     data->scale = GTK_WIDGET( gtk_builder_get_object(builder, "value_scale") );
-    GtkWidget *signal_label = GTK_WIDGET( gtk_builder_get_object(builder, "signal_label") );
+    data->signal_label = GTK_WIDGET( gtk_builder_get_object(builder, "signal_label") );
     GtkWidget *mute_btn = GTK_WIDGET( gtk_builder_get_object(builder, "check_mute") );
     GtkWidget *dec_btn = GTK_WIDGET( gtk_builder_get_object(builder, "dec_button") );
     GtkWidget *inc_btn = GTK_WIDGET( gtk_builder_get_object(builder, "inc_button") );
@@ -172,11 +149,8 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     gtk_range_set_value(GTK_RANGE(data->scale), data->freq);
     on_scale_value_changed(GTK_RANGE(data->scale), data);
 
-    GThread *thread = g_thread_new("signal_thread", signal_thread, &data->fd);
-    g_thread_unref(thread);
-
     // Период обновления метки сигнала: 200 миллисекунд
-    g_timeout_add(200, poll_signal_flag_cb, signal_label);
+    g_timeout_add(200, poll_signal_flag_cb, data);
 
     gtk_window_present( GTK_WINDOW(window) );
     g_object_unref(builder);// Объект больше не нужен
